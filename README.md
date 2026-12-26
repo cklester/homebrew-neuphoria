@@ -28,8 +28,8 @@ If you don't have Homebrew, <https://brew.sh> has the one line that installs it.
 You need neither: the [downloads](https://github.com/cklester/neuphoria/releases)
 run from any folder.
 
-Either one gives you `neu`, which runs programs, and `neuc`, which makes programs
-that run on their own.
+Either one gives you `neu`, which runs programs, `neuc`, which makes programs that
+run on their own, and `neupkg`, which gets packages.
 
 `update.py` writes `bucket/neuphoria.json` and `Formula/neuphoria.rb`. Every day, a
 workflow looks for a new release, installs it on each system, and commits the two

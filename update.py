@@ -49,7 +49,7 @@ scoop = {
     "license": "MIT",
     "architecture": {"64bit": {"url": url, "hash": sha,
                                "extract_dir": f"neuphoria-{version}-windows-x64"}},
-    "bin": ["bin\\neu.exe", "bin\\neuc.exe", "bin\\neuw.exe"],
+    "bin": ["bin\\neu.exe", "bin\\neuc.exe", "bin\\neuw.exe", "bin\\neupkg.exe"],
     "notes": ["To open .neu programs with a double-click, run:", '  & "$dir\\file-types.cmd"'],
 }
 with open("bucket/neuphoria.json", "w", encoding="utf-8", newline="\n") as f:
@@ -77,7 +77,7 @@ class Neuphoria < Formula
 
   def install
     libexec.install Dir["*"]
-    bin.write_exec_script libexec/"bin/neu", libexec/"bin/neuc"
+    bin.write_exec_script libexec/"bin/neu", libexec/"bin/neuc", libexec/"bin/neupkg"
   end
 
   test do
@@ -85,6 +85,8 @@ class Neuphoria < Formula
     assert_equal "hello\\n", shell_output("#{{bin}}/neu -batch hello.neu")
     system bin/"neuc", "-batch", "hello.neu"
     assert_equal "hello\\n", shell_output("./hello")
+    system bin/"neupkg", "new", "game"
+    assert_match "Hello from game!", shell_output("#{{bin}}/neu -batch game/game.neu")
   end
 end
 '''

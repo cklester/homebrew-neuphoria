@@ -89,6 +89,8 @@ jobs:
           if ((neu -batch hello.neu) -ne 'hello') { throw 'neu failed' }
           neuc -batch hello.neu
           if ((./hello.exe) -ne 'hello') { throw 'neuc failed' }
+          neupkg new game
+          if ((neu -batch game/game.neu) -ne 'Hello from game!') { throw 'neupkg failed' }
           scoop uninstall neuphoria
           if (Get-Command neu -ErrorAction Ignore) { throw 'neu is still there' }
 
