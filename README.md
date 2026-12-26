@@ -10,11 +10,23 @@ scoop bucket add neuphoria https://github.com/cklester/homebrew-neuphoria
 scoop install neuphoria
 ```
 
+If you don't have Scoop, install it first. In PowerShell, not as administrator:
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+Invoke-RestMethod -Uri https://get.scoop.sh | Invoke-Expression
+```
+
 **macOS and Linux**, with [Homebrew](https://brew.sh):
 
 ```sh
 brew install cklester/neuphoria/neuphoria
 ```
+
+If you don't have Homebrew, <https://brew.sh> has the one line that installs it.
+
+You need neither: the [downloads](https://github.com/cklester/neuphoria/releases)
+run from any folder.
 
 Either one gives you `neu`, which runs programs, and `neuc`, which makes programs
 that run on their own.
