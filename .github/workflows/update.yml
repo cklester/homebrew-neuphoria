@@ -1,0 +1,113 @@
+# Follows Neuphoria's releases: writes the Scoop and Homebrew files for the
+# newest one, installs it with them on every system, and only then commits them.
+name: Update
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: A release, such as 1.0.0-alpha.3 (empty for the newest)
+        default: ''
+  push:
+    branches: [main]
+    paths: [update.py, .github/workflows/update.yml]
+
+permissions:
+  contents: read
+
+concurrency: update
+
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.write.outputs.version }}
+      changed: ${{ steps.write.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: write
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          mkdir -p bucket Formula
+          version=$(python3 update.py ${VERSION:+"$VERSION"})
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ -n "$(git status --porcelain bucket Formula)" ]; then echo "changed=yes" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: files
+          path: |
+            bucket
+            Formula
+
+  homebrew:
+    needs: write
+    if: needs.write.outputs.changed
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_ANALYTICS: 1
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: files
+      - run: |
+          if [ "$RUNNER_OS" = Linux ]; then eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"; fi
+          brew tap-new --no-git cklester/neuphoria
+          cp Formula/neuphoria.rb "$(brew --repository cklester/neuphoria)/Formula/"
+          brew style cklester/neuphoria/neuphoria
+          brew install cklester/neuphoria/neuphoria
+          brew test --verbose cklester/neuphoria/neuphoria
+          brew uninstall neuphoria
+
+  scoop:
+    needs: write
+    if: needs.write.outputs.changed
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: files
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-RestMethod https://get.scoop.sh -OutFile install.ps1
+          ./install.ps1 -RunAsAdmin
+          $env:PATH = "$HOME\scoop\shims;$env:PATH"
+          scoop install (Resolve-Path bucket/neuphoria.json).Path
+          'puts(1, "hello\n")' | Set-Content hello.neu
+          if ((neu -batch hello.neu) -ne 'hello') { throw 'neu failed' }
+          neuc -batch hello.neu
+          if ((./hello.exe) -ne 'hello') { throw 'neuc failed' }
+          scoop uninstall neuphoria
+          if (Get-Command neu -ErrorAction Ignore) { throw 'neu is still there' }
+
+  commit:
+    needs: [write, homebrew, scoop]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: files
+      - env:
+          VERSION: ${{ needs.write.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bucket Formula
+          git commit -m "Neuphoria $VERSION"
+          git push
