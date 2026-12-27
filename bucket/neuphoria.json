@@ -1,0 +1,23 @@
+{
+    "version": "1.0.0-alpha.3",
+    "description": "Programming language: small, readable and fast, a modern Euphoria",
+    "homepage": "https://github.com/cklester/neuphoria",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/cklester/neuphoria/releases/download/v1.0.0-alpha.3/neuphoria-1.0.0-alpha.3-windows-x64.zip",
+            "hash": "6f631150d404828059dda978896039f9377ad2313b96551a515d9baae97407af",
+            "extract_dir": "neuphoria-1.0.0-alpha.3-windows-x64"
+        }
+    },
+    "bin": [
+        "bin\\neu.exe",
+        "bin\\neuc.exe",
+        "bin\\neuw.exe",
+        "bin\\neupkg.exe"
+    ],
+    "notes": [
+        "To open .neu programs with a double-click, run:",
+        "  & \"$dir\\file-types.cmd\""
+    ]
+}
