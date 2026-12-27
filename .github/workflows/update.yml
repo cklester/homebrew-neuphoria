@@ -113,3 +113,33 @@ jobs:
           git add bucket Formula
           git commit -m "Neuphoria $VERSION"
           git push
+
+  # The commands of the README, as someone would type them. This runs every day,
+  # so it also finds out when a change in Scoop or Homebrew breaks them.
+  readme:
+    needs: commit
+    if: ${{ !cancelled() && !failure() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-RestMethod https://get.scoop.sh -OutFile install.ps1
+          ./install.ps1 -RunAsAdmin
+          $env:PATH = "$HOME\scoop\shims;$env:PATH"
+          scoop bucket add neuphoria https://github.com/cklester/homebrew-neuphoria
+          scoop install neuphoria
+          'puts(1, "hello\n")' | Set-Content hello.neu
+          if ((neu -batch hello.neu) -ne 'hello') { throw 'neu failed' }
+      - if: runner.os != 'Windows'
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"; fi
+          brew install cklester/neuphoria/neuphoria
+          echo 'puts(1, "hello\n")' > hello.neu
+          [ "$(neu -batch hello.neu)" = hello ]
