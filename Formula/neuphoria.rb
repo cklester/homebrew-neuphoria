@@ -2,28 +2,28 @@
 class Neuphoria < Formula
   desc "Programming language: small, readable and fast, a modern Euphoria"
   homepage "https://github.com/cklester/neuphoria"
-  version "1.0.0-alpha.3"
+  version "1.0.0-alpha.5"
   license "MIT"
 
   on_macos do
     on_arm do
-      url "https://github.com/cklester/neuphoria/releases/download/v1.0.0-alpha.3/neuphoria-1.0.0-alpha.3-macos-arm64.tar.gz"
-      sha256 "1aa16498de5d1ff8e95c3f5d0e21da22d953a125b539525a686b38c134809723"
+      url "https://github.com/cklester/neuphoria/releases/download/v1.0.0-alpha.5/neuphoria-1.0.0-alpha.5-macos-arm64.tar.gz"
+      sha256 "54ace82774c5ef44e31b5a3f0084022bfb91dc7716eac9a4c906d69c28815463"
     end
     on_intel do
-      url "https://github.com/cklester/neuphoria/releases/download/v1.0.0-alpha.3/neuphoria-1.0.0-alpha.3-macos-x64.tar.gz"
-      sha256 "8dc847e7e1a22d32b9754cea8867d8cc7dc0b672def4f31f26a76dda0236d574"
+      url "https://github.com/cklester/neuphoria/releases/download/v1.0.0-alpha.5/neuphoria-1.0.0-alpha.5-macos-x64.tar.gz"
+      sha256 "b83bc68fc84d44a5cd954f18527584893e1b492a1881bc2da528a4c5b6cd9e07"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/cklester/neuphoria/releases/download/v1.0.0-alpha.3/neuphoria-1.0.0-alpha.3-linux-arm64.tar.gz"
-      sha256 "96e421890e1d33a330bc8d53d56decfc98bc46b35a1108974a5abe8a673dda91"
+      url "https://github.com/cklester/neuphoria/releases/download/v1.0.0-alpha.5/neuphoria-1.0.0-alpha.5-linux-arm64.tar.gz"
+      sha256 "9f019fe86728677bc221795e6ab33bdb12904b30903d800dd0e6abf2c0ca849c"
     end
     on_intel do
-      url "https://github.com/cklester/neuphoria/releases/download/v1.0.0-alpha.3/neuphoria-1.0.0-alpha.3-linux-x64.tar.gz"
-      sha256 "2f8a9fa3f1cc09b36d4a7045c9dfc542d08e77296be052c5acf843c652eb4d3d"
+      url "https://github.com/cklester/neuphoria/releases/download/v1.0.0-alpha.5/neuphoria-1.0.0-alpha.5-linux-x64.tar.gz"
+      sha256 "41b1f5d129b43d6dabab4b438ac05915c0a71ee05e6680421e55eae1d31846b0"
     end
   end
 
