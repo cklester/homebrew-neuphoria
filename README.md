@@ -33,4 +33,5 @@ run on their own, and `neupkg`, which gets packages.
 
 `update.py` writes `bucket/neuphoria.json` and `Formula/neuphoria.rb`. Every day, a
 workflow looks for a new release, installs it on each system, and commits the two
-files if that worked.
+files if that worked. If GitHub has no Mac with Apple silicon free, it commits them
+without that check, and tries that Mac again each day until it has passed.

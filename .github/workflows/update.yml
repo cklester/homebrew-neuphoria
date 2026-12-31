@@ -1,5 +1,10 @@
 # Follows Neuphoria's releases: writes the Scoop and Homebrew files for the
 # newest one, installs it with them on every system, and only then commits them.
+#
+# GitHub often has no Mac with Apple silicon for us, and cancels that job after 15
+# minutes. That does not hold up the others: the files are committed all the same,
+# and each day's run tries that Mac again, until it has passed once for the version.
+# arm-mac.txt has the version that did. If the check fails there, nothing is committed.
 name: Update
 
 on:
@@ -26,6 +31,7 @@ jobs:
     outputs:
       version: ${{ steps.write.outputs.version }}
       changed: ${{ steps.write.outputs.changed }}
+      arm-mac: ${{ steps.write.outputs.arm-mac }}
     steps:
       - uses: actions/checkout@v7
       - id: write
@@ -37,6 +43,7 @@ jobs:
           version=$(python3 update.py ${VERSION:+"$VERSION"})
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if [ -n "$(git status --porcelain bucket Formula)" ]; then echo "changed=yes" >> "$GITHUB_OUTPUT"; fi
+          if [ -n "$(git status --porcelain bucket Formula)" ] || [ "$(cat arm-mac.txt)" != "$version" ]; then echo "arm-mac=yes" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/upload-artifact@v7
         with:
           name: files
@@ -50,17 +57,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-15, macos-15-intel]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
       HOMEBREW_NO_ANALYTICS: 1
-    steps:
+    steps: &homebrew
       - uses: actions/download-artifact@v8
         with:
           name: files
-      - run: |
+      - timeout-minutes: 25   # so a check that hangs is a failure, not cancelled
+        run: |
           if [ "$RUNNER_OS" = Linux ]; then eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"; fi
           brew tap-new --no-git cklester/neuphoria
           cp Formula/neuphoria.rb "$(brew --repository cklester/neuphoria)/Formula/"
@@ -68,6 +76,17 @@ jobs:
           brew install cklester/neuphoria/neuphoria
           brew test --verbose cklester/neuphoria/neuphoria
           brew uninstall neuphoria
+
+  arm-mac:
+    name: homebrew (macos-15)
+    needs: write
+    if: needs.write.outputs.arm-mac
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_ANALYTICS: 1
+    steps: *homebrew
 
   scoop:
     needs: write
@@ -95,7 +114,12 @@ jobs:
           if (Get-Command neu -ErrorAction Ignore) { throw 'neu is still there' }
 
   commit:
-    needs: [write, homebrew, scoop]
+    needs: [write, homebrew, scoop, arm-mac]
+    # arm-mac is "cancelled" if there was no such Mac.
+    if: >-
+      ${{ !cancelled() && needs.write.result == 'success' && needs.arm-mac.result != 'failure' &&
+      ((needs.write.outputs.changed && needs.homebrew.result == 'success' && needs.scoop.result == 'success') ||
+      (!needs.write.outputs.changed && needs.arm-mac.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -107,11 +131,16 @@ jobs:
           name: files
       - env:
           VERSION: ${{ needs.write.outputs.version }}
+          CHANGED: ${{ needs.write.outputs.changed }}
+          ARM_MAC: ${{ needs.arm-mac.result }}
         run: |
+          if [ "$ARM_MAC" = success ]; then echo "$VERSION" > arm-mac.txt; else echo none > arm-mac.txt; fi
+          message="Neuphoria $VERSION"
+          if [ -z "$CHANGED" ]; then message="$message passed on a Mac with Apple silicon"; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add bucket Formula
-          git commit -m "Neuphoria $VERSION"
+          git add bucket Formula arm-mac.txt
+          git commit -m "$message"
           git push
 
   # The commands of the README, as someone would type them. This runs every day,
