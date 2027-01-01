@@ -1,13 +1,13 @@
 {
-    "version": "1.0.0-alpha.7",
+    "version": "1.0.0-alpha.8",
     "description": "Programming language: small, readable and fast, a modern Euphoria",
     "homepage": "https://github.com/cklester/neuphoria",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/cklester/neuphoria/releases/download/v1.0.0-alpha.7/neuphoria-1.0.0-alpha.7-windows-x64.zip",
-            "hash": "8883320c6376bbedefe9159d57c57482327f49ff80fd70f970a27d7abd5141d3",
-            "extract_dir": "neuphoria-1.0.0-alpha.7-windows-x64"
+            "url": "https://github.com/cklester/neuphoria/releases/download/v1.0.0-alpha.8/neuphoria-1.0.0-alpha.8-windows-x64.zip",
+            "hash": "92a2139e736ab3fe44f8abb7b1d227069389015dd1ade0d33601811c31676ea8",
+            "extract_dir": "neuphoria-1.0.0-alpha.8-windows-x64"
         }
     },
     "bin": [
